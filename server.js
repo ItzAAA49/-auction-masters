@@ -273,6 +273,7 @@ function publicAccount(a){return {id:a.id,username:a.username,displayName:a.disp
 async function initializeDatabase(){
  if(!pool)return;
  await pool.query("CREATE TABLE IF NOT EXISTS am_accounts(id TEXT PRIMARY KEY,username TEXT NOT NULL,username_key TEXT NOT NULL UNIQUE,display_name TEXT NOT NULL,password_salt TEXT NOT NULL,password_hash TEXT NOT NULL,cash BIGINT NOT NULL DEFAULT 100000,level INTEGER NOT NULL DEFAULT 1,xp INTEGER NOT NULL DEFAULT 0,inventory JSONB NOT NULL DEFAULT '[]'::jsonb,collection JSONB NOT NULL DEFAULT '[]'::jsonb,museum JSONB NOT NULL DEFAULT '[]'::jsonb,museum_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),is_banned BOOLEAN NOT NULL DEFAULT FALSE,ban_reason TEXT,banned_until TIMESTAMPTZ,auction_history JSONB NOT NULL DEFAULT '[]'::jsonb,stats JSONB NOT NULL DEFAULT '{\"wins\":0,\"auctions\":0,\"sales\":0,\"profit\":0}'::jsonb,appraiser_level INTEGER NOT NULL DEFAULT 0,seen JSONB NOT NULL DEFAULT '[]'::jsonb,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
+ await pool.query("ALTER TABLE am_accounts ALTER COLUMN cash TYPE NUMERIC(1000,0) USING cash::numeric");
  await pool.query("ALTER TABLE am_accounts ADD COLUMN IF NOT EXISTS museum JSONB NOT NULL DEFAULT '[]'::jsonb");
  await pool.query("ALTER TABLE am_accounts ADD COLUMN IF NOT EXISTS museum_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()");
  await pool.query("ALTER TABLE am_accounts ADD COLUMN IF NOT EXISTS is_banned BOOLEAN NOT NULL DEFAULT FALSE");
@@ -686,8 +687,8 @@ async function apiHandler(req,res,url){
    }
    if(action==="cash"){
     const delta=Number(body.delta);
-    if(!Number.isSafeInteger(delta)||delta===0||Math.abs(delta)>1000000000){sendJson(res,400,{error:"増減額は1〜1,000,000,000円の整数で入力してください。"});return true}
-    const updated=await pool.query("UPDATE am_accounts SET cash=GREATEST(0,cash+$2::bigint),updated_at=NOW() WHERE id=$1 RETURNING cash",[targetId,String(delta)]);
+    if(!Number.isFinite(delta)||!Number.isInteger(delta)||delta===0||Math.abs(delta)>1e308){sendJson(res,400,{error:"増減額は0以外の整数で入力してください。"});return true}
+    const updated=await pool.query("UPDATE am_accounts SET cash=GREATEST(0,cash+$2::numeric),updated_at=NOW() WHERE id=$1 RETURNING cash",[targetId,String(delta)]);
     if(!updated.rowCount){sendJson(res,404,{error:"対象アカウントが見つかりません。"});return true}
     const cash=Number(updated.rows[0].cash)||0,cached=profiles.get(targetId);
     if(cached){cached.cash=cash;syncOnlineAccount(cached)}
