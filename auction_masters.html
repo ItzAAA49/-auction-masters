@@ -705,7 +705,17 @@ const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function itemVisual(item){const objectName=String(item?.object||'');const known=PARTS.objects.find(entry=>entry[0]===objectName);return known?.[1]||String(item?.emoji||'🎁')}
-function money(n){n=Number(n);if(!Number.isFinite(n))return '¥∞';n=Math.max(0,Math.round(n));if(n>1e68){const exponent=Math.floor(Math.log10(n));const mantissa=n/Math.pow(10,exponent);return '¥'+mantissa.toFixed(2).replace(/\.?0+$/,'')+'×10の'+exponent+'乗'}if(n>=1e68)return '¥'+(n/1e68).toFixed(2).replace(/\.?0+$/,'')+'無量大数';if(n>=1e64)return '¥'+(n/1e64).toFixed(2).replace(/\.?0+$/,'')+'不可思議';if(n>=100000000)return '¥'+(n/100000000).toFixed(n>=10000000000?1:2).replace(/\.0+$|(?<=\.[0-9])0$/,'')+'億';if(n>=10000)return '¥'+(n/10000).toFixed(n>=1000000?0:1).replace(/\.0$/,'')+'万';return '¥'+n.toLocaleString('ja-JP')}
+function money(n){
+ const raw=typeof n==='bigint'?n.toString():String(n??0);
+ if(/^-?\d+$/.test(raw)){
+  let value=BigInt(raw),sign=value<0n?'-':'';if(value<0n)value=-value;
+  const units=[[10n**68n,'無量大数'],[10n**64n,'不可思議'],[100000000n,'億'],[10000n,'万']];
+  if(value>10n**68n){const digits=value.toString(),exponent=digits.length-1,head=digits.slice(0,3),mantissa=head.length===1?head:head[0]+'.'+head.slice(1).replace(/0+$/,'');return '¥'+sign+mantissa+'×10の'+exponent+'乗'}
+  for(const [base,label] of units){if(value>=base){const whole=value/base,remainder=value%base;let suffix='';if(remainder&&base>=10n**64n){const fraction=(remainder*100n/base).toString().padStart(2,'0').replace(/0+$/,'');suffix=fraction?'.'+fraction:''}return '¥'+sign+whole.toString()+suffix+label}}
+  return '¥'+sign+value.toLocaleString('ja-JP')
+ }
+ const number=Number(n);if(!Number.isFinite(number))return '¥∞';return '¥'+(number<0?'-':'')+Math.abs(Math.round(number)).toLocaleString('ja-JP')
+}
 function yen(n){return '¥'+Math.round(n).toLocaleString('ja-JP')}
 function normalizeBidInput(value){return String(value??'').normalize('NFKC').replace(/[^0-9]/g,'')}
 function bindBidInput(input){if(!input||input.dataset.normalizerBound)return;input.dataset.normalizerBound='1';input.addEventListener('input',()=>{const next=normalizeBidInput(input.value);if(input.value!==next)input.value=next;});input.addEventListener('blur',()=>{input.value=normalizeBidInput(input.value)});}
@@ -1028,12 +1038,12 @@ async function handleAdminAccountAction(action,id,query){
  }
  if(action==='cash'){
   const rawDelta=String(document.querySelector('[data-admin-cash="'+id+'"]')?.value||'').replace(/[,_\s]/g,'');
-  const delta=Number(rawDelta);
-  if(!rawDelta||!Number.isFinite(delta)||!Number.isInteger(delta)||delta===0||Math.abs(delta)>1e308){showToast('増減額は0以外の整数で入力してください。');return}
-  openModal('所持金を変更しますか？','対象：'+escapeHTML(id)+'<br>増減額：<b>'+(delta>0?'+':'')+money(delta)+'</b>',[
-   {label:'キャンセル'},
-   {label:'変更する',primary:true,onClick:()=>sendAdminAction(id,'cash',{delta},query)}
-  ]);return;
+   if(!/^-?\d+$/.test(rawDelta)||BigInt(rawDelta)===0n){showToast('増減額は0以外の整数で入力してください。');return}
+   const delta=rawDelta;
+   openModal('所持金を変更しますか？','対象：'+escapeHTML(id)+'<br>増減額：<b>'+(delta.startsWith('-')?'-':'+')+money(delta)+'</b>',[
+    {label:'キャンセル'},
+    {label:'変更する',primary:true,onClick:()=>sendAdminAction(id,'cash',{delta},query)}
+   ]);return;
  }
  if(action==='progress'){
   const levelDelta=Number(document.querySelector('[data-admin-level="'+id+'"]')?.value||0);
