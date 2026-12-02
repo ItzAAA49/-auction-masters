@@ -705,7 +705,7 @@ const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function itemVisual(item){const objectName=String(item?.object||'');const known=PARTS.objects.find(entry=>entry[0]===objectName);return known?.[1]||String(item?.emoji||'🎁')}
-function money(n){n=Math.max(0,Math.round(n||0));if(n>=100000000)return '¥'+(n/100000000).toFixed(n>=10000000000?1:2).replace(/\.0+$|(?<=\.[0-9])0$/,'')+'億';if(n>=10000)return '¥'+(n/10000).toFixed(n>=1000000?0:1).replace(/\.0$/,'')+'万';return '¥'+n.toLocaleString('ja-JP')}
+function money(n){n=Number(n);if(!Number.isFinite(n))return '¥∞';n=Math.max(0,Math.round(n));if(n>=1e68){const exponent=Math.floor(Math.log10(n));const mantissa=n/Math.pow(10,exponent);return '¥'+mantissa.toFixed(2).replace(/\.?0+$/,'')+'×10の'+exponent+'乗'}if(n>=1e64)return '¥'+(n/1e64).toFixed(2).replace(/\.?0+$/,'')+'無量大数';if(n>=100000000)return '¥'+(n/100000000).toFixed(n>=10000000000?1:2).replace(/\.0+$|(?<=\.[0-9])0$/,'')+'億';if(n>=10000)return '¥'+(n/10000).toFixed(n>=1000000?0:1).replace(/\.0$/,'')+'万';return '¥'+n.toLocaleString('ja-JP')}
 function yen(n){return '¥'+Math.round(n).toLocaleString('ja-JP')}
 function normalizeBidInput(value){return String(value??'').normalize('NFKC').replace(/[^0-9]/g,'')}
 function bindBidInput(input){if(!input||input.dataset.normalizerBound)return;input.dataset.normalizerBound='1';input.addEventListener('input',()=>{const next=normalizeBidInput(input.value);if(input.value!==next)input.value=next;});input.addEventListener('blur',()=>{input.value=normalizeBidInput(input.value)});}
@@ -981,7 +981,7 @@ async function loadAdminAccounts(query=''){
      '<div class="item-small">ID: '+id+'</div>'+
      (banned?'<div class="notice">BAN理由：'+escapeHTML(a.banReason||'未設定')+'<br>期限：'+escapeHTML(until)+'</div>':'')+
      '<div class="admin-action-fields">'+(isSelf?'<div class="item-small">自分のアカウント：BAN・解除はできません。</div>':'<input data-admin-reason="'+id+'" maxlength="200" placeholder="BAN理由（任意）"><input data-admin-hours="'+id+'" type="number" min="0" max="8760" step="1" value="0" aria-label="BAN時間"><div class="item-small">BAN時間：0は永久、1〜8760は時間</div><div class="admin-action-row">'+(banned?'<button class="btn btn-small" data-admin-action="unban" data-target="'+id+'">BAN解除</button>':'<button class="btn btn-small btn-danger" data-admin-action="ban" data-target="'+id+'">BANする</button>')+'</div>')+
-     '<div class="admin-cash-row"><input data-admin-cash="'+id+'" type="number" step="1" min="-1000000000" max="1000000000" placeholder="所持金の増減額（±円）"><button class="btn btn-small" data-admin-action="cash" data-target="'+id+'">所持金変更</button></div><div class="item-small">レベルは+1 / -1、XPは+500 / -500のように増減値を入力。XP減少だけではレベルは下がりません。</div><div class="admin-progress-row"><input data-admin-level="'+id+'" type="number" step="1" min="-99" max="99" placeholder="レベル増減（±）" aria-label="レベル増減"><input data-admin-xp="'+id+'" type="number" step="1" min="-1000000000" max="1000000000" placeholder="XP増減（±）" aria-label="XP増減"><button class="btn btn-small" data-admin-action="progress" data-target="'+id+'">Lv・XP変更</button></div></div></article>';
+     '<div class="admin-cash-row"><input data-admin-cash="'+id+'" type="text" inputmode="decimal" autocomplete="off" placeholder="所持金の増減額（±円・上限なし）"><button class="btn btn-small" data-admin-action="cash" data-target="'+id+'">所持金変更</button></div><div class="item-small">レベルは+1 / -1、XPは+500 / -500のように増減値を入力。XP減少だけではレベルは下がりません。</div><div class="admin-progress-row"><input data-admin-level="'+id+'" type="number" step="1" min="-99" max="99" placeholder="レベル増減（±）" aria-label="レベル増減"><input data-admin-xp="'+id+'" type="number" step="1" min="-1000000000" max="1000000000" placeholder="XP増減（±）" aria-label="XP増減"><button class="btn btn-small" data-admin-action="progress" data-target="'+id+'">Lv・XP変更</button></div></div></article>';
    }).join('')+'</div>':'<div class="empty-state"><div class="empty-title">アカウントが見つかりません</div><div class="empty-text">検索条件を変えてください。</div></div>');
   host.querySelectorAll('[data-admin-action]').forEach(button=>button.onclick=()=>handleAdminAccountAction(button.dataset.adminAction,button.dataset.target,query));
  }catch(error){host.innerHTML='<div class="empty-state"><div class="empty-title">取得できませんでした</div><div class="empty-text">'+escapeHTML(error.message)+'</div></div>'}
@@ -1027,8 +1027,9 @@ async function handleAdminAccountAction(action,id,query){
   ]);return;
  }
  if(action==='cash'){
-  const delta=Number(document.querySelector('[data-admin-cash="'+id+'"]')?.value);
-  if(!Number.isSafeInteger(delta)||delta===0||Math.abs(delta)>1000000000){showToast('増減額は±1〜1,000,000,000円の整数で入力してください。');return}
+  const rawDelta=String(document.querySelector('[data-admin-cash="'+id+'"]')?.value||'').replace(/[,_\s]/g,'');
+  const delta=Number(rawDelta);
+  if(!rawDelta||!Number.isFinite(delta)||!Number.isInteger(delta)||delta===0||Math.abs(delta)>1e308){showToast('増減額は0以外の整数で入力してください。');return}
   openModal('所持金を変更しますか？','対象：'+escapeHTML(id)+'<br>増減額：<b>'+(delta>0?'+':'')+money(delta)+'</b>',[
    {label:'キャンセル'},
    {label:'変更する',primary:true,onClick:()=>sendAdminAction(id,'cash',{delta},query)}
@@ -1189,6 +1190,7 @@ function renderAppraiser(){const current=state.appraiserLevel;const a=current?AP
  <div class="footer-note">鑑定士は商品の市場価値や想定売却価格を査定し、推奨入札上限を提示します。レベルが高いほど査定範囲が狭くなりますが、見習いほど誤差が大きくなります。推奨額も保証価格ではないため、最終的な入札判断は慎重に行いましょう。</div>`;
  const btn=$('hireAppraiser');if(btn)btn.onclick=async()=>{btn.disabled=true;try{const result=await apiRequest('/api/appraiser/upgrade',{method:'POST',body:JSON.stringify({})});applyServerPayload(result);showToast(result.message||'鑑定士のレベルを更新しました。');renderAppraiser()}catch(error){showToast(error.message);btn.disabled=false}};
  if(window.__appraiserSecretKeyHandler)document.removeEventListener('keydown',window.__appraiserSecretKeyHandler);
+ // Restored one-time AAA easter egg trigger for the appraiser page.
  let secretSequence='',secretLastKeyAt=0,secretBusy=false;
  window.__appraiserSecretKeyHandler=async event=>{
   if(page!=='appraiser'||event.ctrlKey||event.altKey||event.metaKey||event.repeat)return;
