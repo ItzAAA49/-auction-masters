@@ -273,7 +273,7 @@ function publicAccount(a){return {id:a.id,username:a.username,displayName:a.disp
 async function initializeDatabase(){
  if(!pool)return;
  await pool.query("CREATE TABLE IF NOT EXISTS am_accounts(id TEXT PRIMARY KEY,username TEXT NOT NULL,username_key TEXT NOT NULL UNIQUE,display_name TEXT NOT NULL,password_salt TEXT NOT NULL,password_hash TEXT NOT NULL,cash BIGINT NOT NULL DEFAULT 100000,level INTEGER NOT NULL DEFAULT 1,xp INTEGER NOT NULL DEFAULT 0,inventory JSONB NOT NULL DEFAULT '[]'::jsonb,collection JSONB NOT NULL DEFAULT '[]'::jsonb,museum JSONB NOT NULL DEFAULT '[]'::jsonb,museum_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),is_banned BOOLEAN NOT NULL DEFAULT FALSE,ban_reason TEXT,banned_until TIMESTAMPTZ,auction_history JSONB NOT NULL DEFAULT '[]'::jsonb,stats JSONB NOT NULL DEFAULT '{\"wins\":0,\"auctions\":0,\"sales\":0,\"profit\":0}'::jsonb,appraiser_level INTEGER NOT NULL DEFAULT 0,seen JSONB NOT NULL DEFAULT '[]'::jsonb,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
- await pool.query("ALTER TABLE am_accounts ALTER COLUMN cash TYPE NUMERIC(1000,0) USING cash::numeric");
+ await pool.query("ALTER TABLE am_accounts ALTER COLUMN cash TYPE NUMERIC USING cash::numeric");
  await pool.query("ALTER TABLE am_accounts ADD COLUMN IF NOT EXISTS museum JSONB NOT NULL DEFAULT '[]'::jsonb");
  await pool.query("ALTER TABLE am_accounts ADD COLUMN IF NOT EXISTS museum_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()");
  await pool.query("ALTER TABLE am_accounts ADD COLUMN IF NOT EXISTS is_banned BOOLEAN NOT NULL DEFAULT FALSE");
@@ -652,7 +652,7 @@ async function apiHandler(req,res,url){
    const filter="($1='' OR username ILIKE $2 OR display_name ILIKE $2 OR id=$3)";
    const rows=await pool.query("SELECT id,username,display_name,cash,level,xp,is_banned,ban_reason,banned_until,created_at,jsonb_array_length(inventory) AS inventory_count,jsonb_array_length(collection) AS collection_count,jsonb_array_length(museum) AS museum_count FROM am_accounts WHERE "+filter+" ORDER BY created_at DESC LIMIT 100",[query,pattern,query]);
    const total=await pool.query("SELECT COUNT(*)::int AS count FROM am_accounts WHERE "+filter,[query,pattern,query]);
-   sendJson(res,200,{total:total.rows[0]?.count||0,accounts:rows.rows.map(r=>({id:r.id,username:r.username,displayName:r.display_name||r.username,cash:Number(r.cash)||0,level:Number(r.level)||1,xp:Number(r.xp)||0,isBanned:!!r.is_banned&&(!r.banned_until||new Date(r.banned_until).getTime()>Date.now()),banReason:r.ban_reason||"",bannedUntil:r.banned_until,createdAt:r.created_at,inventoryCount:Number(r.inventory_count)||0,collectionCount:Number(r.collection_count)||0,museumCount:Number(r.museum_count)||0,isOnline:sockets.has(r.id)}))});return true;
+   sendJson(res,200,{total:total.rows[0]?.count||0,accounts:rows.rows.map(r=>({id:r.id,username:r.username,displayName:r.display_name||r.username,cash:String(r.cash),level:Number(r.level)||1,xp:Number(r.xp)||0,isBanned:!!r.is_banned&&(!r.banned_until||new Date(r.banned_until).getTime()>Date.now()),banReason:r.ban_reason||"",bannedUntil:r.banned_until,createdAt:r.created_at,inventoryCount:Number(r.inventory_count)||0,collectionCount:Number(r.collection_count)||0,museumCount:Number(r.museum_count)||0,isOnline:sockets.has(r.id)}))});return true;
   }
   if(req.method==="GET"&&path==="/api/admin/audit"){
    if(!await hasAdminSession(req,account.id)){sendJson(res,403,{error:"管理者認証が必要です。"});return true}
@@ -686,15 +686,15 @@ async function apiHandler(req,res,url){
     sendJson(res,200,{ok:true,message:"BANを解除しました。"});return true;
    }
    if(action==="cash"){
-    const delta=Number(body.delta);
-    if(!Number.isFinite(delta)||!Number.isInteger(delta)||delta===0||Math.abs(delta)>1e308){sendJson(res,400,{error:"増減額は0以外の整数で入力してください。"});return true}
-    const updated=await pool.query("UPDATE am_accounts SET cash=GREATEST(0,cash+$2::numeric),updated_at=NOW() WHERE id=$1 RETURNING cash",[targetId,String(delta)]);
+    const delta=String(body.delta??"").replace(/[,_\s]/g,"");
+    if(!/^-?\d+$/.test(delta)||BigInt(delta)===0n){sendJson(res,400,{error:"増減額は0以外の整数で入力してください。"});return true}
+    const updated=await pool.query("UPDATE am_accounts SET cash=GREATEST(0,cash+$2::numeric),updated_at=NOW() WHERE id=$1 RETURNING cash",[targetId,delta]);
     if(!updated.rowCount){sendJson(res,404,{error:"対象アカウントが見つかりません。"});return true}
-    const cash=Number(updated.rows[0].cash)||0,cached=profiles.get(targetId);
-    if(cached){cached.cash=cash;syncOnlineAccount(cached)}
-    if(targetId===account.id){account.cash=cash;syncOnlineAccount(account)}
+    const cash=String(updated.rows[0].cash),numericCash=Number(cash),cached=profiles.get(targetId);
+    if(cached&&Number.isFinite(numericCash)){cached.cash=numericCash;syncOnlineAccount(cached)}
+    if(targetId===account.id&&Number.isFinite(numericCash)){account.cash=numericCash;syncOnlineAccount(account)}
     await pool.query("INSERT INTO am_admin_audit(actor_account_id,target_account_id,action,details) VALUES($1,$2,'cash',$3::jsonb)",[account.id,targetId,JSON.stringify({delta,cash})]);
-    const payload={ok:true,message:"所持金を更新しました。",cash};if(targetId===account.id)Object.assign(payload,rowToAccountState(account));sendJson(res,200,payload);return true;
+    const payload={ok:true,message:"所持金を更新しました。",cash};if(targetId===account.id)Object.assign(payload,rowToAccountState(account),{cash});sendJson(res,200,payload);return true;
    }
    if(action==="progress"){
     const levelDelta=Number(body.levelDelta||0),xpDelta=Number(body.xpDelta||0);
