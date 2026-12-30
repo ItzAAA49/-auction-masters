@@ -1941,44 +1941,54 @@ function drawHall(){
 }
 function drawAuctioneer(ctx,x,y,s){
  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
- ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(0,2,45,7,0,0,Math.PI*2);ctx.fill();
- // Raised right arm: one continuous sleeve with a soft, tapered elbow.
- const rs=ctx.createLinearGradient(20,-155,48,-103);rs.addColorStop(0,'#74545d');rs.addColorStop(.5,'#59404a');rs.addColorStop(1,'#302a33');
- ctx.fillStyle=rs;ctx.beginPath();ctx.moveTo(16,-108);ctx.bezierCurveTo(28,-112,36,-119,40,-130);ctx.bezierCurveTo(44,-140,49,-149,54,-154);ctx.quadraticCurveTo(61,-157,66,-150);ctx.bezierCurveTo(61,-137,57,-126,51,-115);ctx.bezierCurveTo(44,-103,32,-98,20,-98);ctx.closePath();ctx.fill();
- ctx.strokeStyle='rgba(239,216,198,.18)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(24,-108);ctx.quadraticCurveTo(36,-118,41,-131);ctx.stroke();
- // Left forearm reaches forward to the lectern; the hand is drawn over the lectern separately.
- const ls=ctx.createLinearGradient(-42,-108,-20,-70);ls.addColorStop(0,'#73535d');ls.addColorStop(.55,'#57404a');ls.addColorStop(1,'#392f38');
- ctx.fillStyle=ls;ctx.beginPath();ctx.moveTo(-18,-109);ctx.bezierCurveTo(-30,-110,-38,-100,-40,-91);ctx.bezierCurveTo(-43,-82,-40,-76,-35,-70);ctx.lineTo(-23,-69);ctx.bezierCurveTo(-27,-78,-27,-86,-22,-94);ctx.bezierCurveTo(-17,-101,-13,-105,-14,-110);ctx.closePath();ctx.fill();
- // Coat and upper chest.
- const coat=ctx.createLinearGradient(-28,-118,28,-39);coat.addColorStop(0,'#765a62');coat.addColorStop(.4,'#57414a');coat.addColorStop(1,'#292934');
- ctx.fillStyle=coat;ctx.beginPath();ctx.moveTo(-18,-115);ctx.quadraticCurveTo(-29,-111,-31,-96);ctx.lineTo(-28,-72);ctx.quadraticCurveTo(-26,-54,-24,-43);ctx.quadraticCurveTo(0,-35,24,-43);ctx.quadraticCurveTo(28,-59,29,-73);ctx.lineTo(31,-96);ctx.quadraticCurveTo(29,-111,18,-115);ctx.quadraticCurveTo(0,-121,-18,-115);ctx.closePath();ctx.fill();
- const neck=ctx.createLinearGradient(-7,-130,7,-108);neck.addColorStop(0,'#ecc5a6');neck.addColorStop(1,'#b98167');
- ctx.fillStyle=neck;ctx.beginPath();ctx.moveTo(-7,-133);ctx.quadraticCurveTo(-8,-119,-8,-111);ctx.quadraticCurveTo(0,-105,8,-111);ctx.lineTo(7,-133);ctx.closePath();ctx.fill();
- const shirt=ctx.createLinearGradient(-10,-116,10,-67);shirt.addColorStop(0,'#f0e8d8');shirt.addColorStop(1,'#b7a88f');
- ctx.fillStyle=shirt;ctx.beginPath();ctx.moveTo(-9,-115);ctx.lineTo(0,-105);ctx.lineTo(9,-115);ctx.lineTo(11,-68);ctx.lineTo(-11,-68);ctx.closePath();ctx.fill();
- ctx.fillStyle='#302b34';ctx.beginPath();ctx.moveTo(-4,-105);ctx.lineTo(0,-99);ctx.lineTo(4,-105);ctx.lineTo(2,-76);ctx.lineTo(-2,-76);ctx.closePath();ctx.fill();
- ctx.fillStyle='#b99b68';ctx.beginPath();ctx.arc(0,-86,1.3,0,Math.PI*2);ctx.arc(0,-77,1.3,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#302a34';ctx.beginPath();ctx.moveTo(-18,-113);ctx.quadraticCurveTo(-11,-109,-5,-101);ctx.lineTo(-12,-83);ctx.lineTo(-24,-98);ctx.closePath();ctx.fill();
- ctx.beginPath();ctx.moveTo(18,-113);ctx.quadraticCurveTo(11,-109,5,-101);ctx.lineTo(12,-83);ctx.lineTo(24,-98);ctx.closePath();ctx.fill();
- // Face and swept-back silver hair.
- const face=ctx.createRadialGradient(-5,-141,2,0,-133,22);face.addColorStop(0,'#f0d2b7');face.addColorStop(.72,'#d7aa8d');face.addColorStop(1,'#ad765f');
- ctx.fillStyle=face;ctx.beginPath();ctx.moveTo(-15,-145);ctx.quadraticCurveTo(-17,-135,-12,-124);ctx.quadraticCurveTo(-7,-116,0,-115);ctx.quadraticCurveTo(8,-116,13,-125);ctx.quadraticCurveTo(17,-136,14,-146);ctx.quadraticCurveTo(7,-156,0,-156);ctx.quadraticCurveTo(-10,-156,-15,-145);ctx.closePath();ctx.fill();
- ctx.fillStyle='#b77f65';ctx.beginPath();ctx.ellipse(-15,-135,2.6,4,0,0,Math.PI*2);ctx.ellipse(15,-135,2.6,4,0,0,Math.PI*2);ctx.fill();
- const hair=ctx.createLinearGradient(-14,-158,14,-131);hair.addColorStop(0,'#d2d0c8');hair.addColorStop(.5,'#a7aaa8');hair.addColorStop(1,'#747f83');
- ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(-15,-143);ctx.quadraticCurveTo(-20,-159,-8,-162);ctx.quadraticCurveTo(0,-168,10,-160);ctx.quadraticCurveTo(19,-154,15,-140);ctx.lineTo(10,-143);ctx.quadraticCurveTo(6,-151,0,-149);ctx.quadraticCurveTo(-7,-147,-12,-140);ctx.closePath();ctx.fill();
- ctx.fillStyle='#879194';ctx.beginPath();ctx.moveTo(-15,-143);ctx.quadraticCurveTo(-19,-137,-13,-126);ctx.lineTo(-10,-137);ctx.closePath();ctx.moveTo(15,-143);ctx.quadraticCurveTo(19,-136,13,-126);ctx.lineTo(10,-137);ctx.closePath();ctx.fill();
- ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-8,-157);ctx.quadraticCurveTo(-1,-163,7,-156);ctx.stroke();
- ctx.strokeStyle='#5c514b';ctx.lineWidth=1.25;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-9,-139);ctx.quadraticCurveTo(-6,-141,-3,-139);ctx.moveTo(3,-139);ctx.quadraticCurveTo(6,-141,9,-139);ctx.stroke();
- ctx.fillStyle='#292b30';ctx.beginPath();ctx.ellipse(-6,-136,1.15,1.5,0,0,Math.PI*2);ctx.ellipse(6,-136,1.15,1.5,0,0,Math.PI*2);ctx.fill();
- // Fine facial expression and tailored-coat details give Marcel a consistent illustrated identity.
- ctx.strokeStyle='#756052';ctx.lineWidth=1.25;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-10,-142);ctx.quadraticCurveTo(-6,-144,-3,-142);ctx.moveTo(3,-142);ctx.quadraticCurveTo(6,-144,10,-142);ctx.stroke();
- ctx.fillStyle='rgba(255,239,220,.72)';ctx.beginPath();ctx.arc(-6.3,-136.5,.48,0,Math.PI*2);ctx.arc(5.7,-136.5,.48,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='rgba(255,226,202,.34)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-12,-148);ctx.quadraticCurveTo(-8,-153,-3,-151);ctx.moveTo(3,-151);ctx.quadraticCurveTo(9,-153,12,-148);ctx.stroke();
- ctx.strokeStyle='rgba(229,211,188,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-13,-154);ctx.quadraticCurveTo(-8,-160,-2,-158);ctx.moveTo(1,-158);ctx.quadraticCurveTo(8,-160,12,-154);ctx.stroke();
- ctx.strokeStyle='#a16f5d';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-134);ctx.quadraticCurveTo(-1,-129,2,-128);ctx.moveTo(-3,-121);ctx.quadraticCurveTo(0,-119,3,-121);ctx.stroke();
- ctx.fillStyle='#171e29';ctx.beginPath();ctx.ellipse(0,-158,20,4,0,0,Math.PI*2);ctx.fill();
- const hat=ctx.createLinearGradient(0,-177,0,-157);hat.addColorStop(0,'#35404b');hat.addColorStop(.5,'#202a35');hat.addColorStop(1,'#111923');
- ctx.fillStyle=hat;ctx.beginPath();ctx.roundRect(-14,-176,28,18,5);ctx.fill();ctx.fillStyle='#b99a65';ctx.fillRect(-14,-162,28,3);
+ // Marcel's new silhouette: a mature, sharply tailored master of ceremonies in a midnight-blue tailcoat.
+ ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(0,2,47,8,0,0,Math.PI*2);ctx.fill();
+ // Raised arm, with a crisp white cuff and a deep-blue sleeve.
+ const sleeve=ctx.createLinearGradient(20,-157,61,-101);sleeve.addColorStop(0,'#344b65');sleeve.addColorStop(.45,'#172b43');sleeve.addColorStop(1,'#0d192a');
+ ctx.fillStyle=sleeve;ctx.beginPath();ctx.moveTo(15,-111);ctx.bezierCurveTo(28,-115,37,-126,43,-140);ctx.lineTo(52,-158);ctx.quadraticCurveTo(59,-162,65,-155);ctx.bezierCurveTo(62,-137,56,-119,48,-108);ctx.quadraticCurveTo(34,-96,19,-99);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(213,225,239,.35)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(27,-111);ctx.quadraticCurveTo(41,-125,47,-145);ctx.stroke();
+ ctx.fillStyle='#eee7d9';ctx.beginPath();ctx.moveTo(48,-159);ctx.lineTo(64,-155);ctx.lineTo(61,-148);ctx.lineTo(46,-152);ctx.closePath();ctx.fill();
+ // Left arm bends toward the rostrum.
+ const left=ctx.createLinearGradient(-43,-112,-18,-70);left.addColorStop(0,'#304760');left.addColorStop(.5,'#1a3049');left.addColorStop(1,'#101d30');
+ ctx.fillStyle=left;ctx.beginPath();ctx.moveTo(-17,-111);ctx.bezierCurveTo(-31,-111,-40,-101,-42,-91);ctx.quadraticCurveTo(-45,-79,-36,-68);ctx.lineTo(-23,-68);ctx.bezierCurveTo(-29,-80,-28,-88,-21,-97);ctx.quadraticCurveTo(-14,-105,-13,-110);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#e9e2d5';ctx.beginPath();ctx.moveTo(-40,-83);ctx.lineTo(-25,-87);ctx.lineTo(-22,-77);ctx.lineTo(-36,-72);ctx.closePath();ctx.fill();
+ // Broad, structured tailcoat with split lapels and burgundy waistcoat.
+ const coat=ctx.createLinearGradient(-31,-119,31,-37);coat.addColorStop(0,'#405671');coat.addColorStop(.24,'#203650');coat.addColorStop(.68,'#14263d');coat.addColorStop(1,'#091626');
+ ctx.fillStyle=coat;ctx.beginPath();ctx.moveTo(-17,-117);ctx.quadraticCurveTo(-31,-111,-32,-94);ctx.lineTo(-28,-69);ctx.lineTo(-34,-43);ctx.quadraticCurveTo(-17,-35,-8,-43);ctx.lineTo(0,-54);ctx.lineTo(8,-43);ctx.quadraticCurveTo(21,-35,34,-43);ctx.lineTo(28,-69);ctx.lineTo(32,-94);ctx.quadraticCurveTo(30,-112,17,-117);ctx.quadraticCurveTo(0,-123,-17,-117);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(190,207,225,.28)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-27,-101);ctx.quadraticCurveTo(-24,-84,-26,-65);ctx.moveTo(27,-101);ctx.quadraticCurveTo(24,-84,26,-65);ctx.stroke();
+ // Waistcoat and shirt.
+ const waist=ctx.createLinearGradient(-12,-111,12,-55);waist.addColorStop(0,'#8d4650');waist.addColorStop(.5,'#632b3a');waist.addColorStop(1,'#351d2a');
+ ctx.fillStyle=waist;ctx.beginPath();ctx.moveTo(-12,-112);ctx.lineTo(12,-112);ctx.lineTo(14,-58);ctx.quadraticCurveTo(0,-51,-14,-58);ctx.closePath();ctx.fill();
+ const shirt=ctx.createLinearGradient(-9,-117,9,-63);shirt.addColorStop(0,'#fff7e9');shirt.addColorStop(1,'#cfc5b5');
+ ctx.fillStyle=shirt;ctx.beginPath();ctx.moveTo(-9,-117);ctx.lineTo(0,-106);ctx.lineTo(9,-117);ctx.lineTo(10,-66);ctx.lineTo(-10,-66);ctx.closePath();ctx.fill();
+ // Crisp black bow tie, collar points, and antique-gold buttons.
+ ctx.fillStyle='#f1e9d9';ctx.beginPath();ctx.moveTo(-10,-116);ctx.lineTo(-2,-107);ctx.lineTo(-7,-99);ctx.closePath();ctx.moveTo(10,-116);ctx.lineTo(2,-107);ctx.lineTo(7,-99);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#161d29';ctx.beginPath();ctx.moveTo(-3,-109);ctx.lineTo(-10,-113);ctx.lineTo(-9,-103);ctx.lineTo(-2,-106);ctx.closePath();ctx.moveTo(3,-109);ctx.lineTo(10,-113);ctx.lineTo(9,-103);ctx.lineTo(2,-106);ctx.closePath();ctx.fill();ctx.beginPath();ctx.arc(0,-108,2.2,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d9b878';[-94,-84,-74].forEach(yy=>{ctx.beginPath();ctx.arc(0,yy,1.6,0,Math.PI*2);ctx.fill()});
+ // Neck and face, now with a mature jaw, defined cheek planes and a recognizable moustache.
+ const neck=ctx.createLinearGradient(-8,-135,8,-108);neck.addColorStop(0,'#e7bd9b');neck.addColorStop(1,'#a96f59');
+ ctx.fillStyle=neck;ctx.beginPath();ctx.moveTo(-8,-137);ctx.lineTo(8,-137);ctx.lineTo(9,-111);ctx.quadraticCurveTo(0,-104,-9,-111);ctx.closePath();ctx.fill();
+ const face=ctx.createRadialGradient(-6,-145,2,0,-134,23);face.addColorStop(0,'#f2d4b4');face.addColorStop(.62,'#d9aa88');face.addColorStop(1,'#98634f');
+ ctx.fillStyle=face;ctx.beginPath();ctx.moveTo(-16,-148);ctx.quadraticCurveTo(-19,-135,-13,-123);ctx.quadraticCurveTo(-8,-115,0,-114);ctx.quadraticCurveTo(9,-115,14,-124);ctx.quadraticCurveTo(19,-137,15,-149);ctx.quadraticCurveTo(7,-158,0,-158);ctx.quadraticCurveTo(-10,-158,-16,-148);ctx.closePath();ctx.fill();
+ // Ears and sideburns.
+ ctx.fillStyle='#bd896d';ctx.beginPath();ctx.ellipse(-16,-135,3.1,5,0,0,Math.PI*2);ctx.ellipse(16,-135,3.1,5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#46352f';ctx.beginPath();ctx.moveTo(-16,-148);ctx.quadraticCurveTo(-19,-137,-13,-126);ctx.lineTo(-11,-139);ctx.closePath();ctx.moveTo(16,-148);ctx.quadraticCurveTo(19,-137,13,-126);ctx.lineTo(11,-139);ctx.closePath();ctx.fill();
+ // Dark chestnut hair, swept into a clean side part; deliberately unlike the former silver-haired character.
+ const hair=ctx.createLinearGradient(-16,-166,16,-137);hair.addColorStop(0,'#241d1c');hair.addColorStop(.42,'#594036');hair.addColorStop(.72,'#342824');hair.addColorStop(1,'#17191f');
+ ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(-17,-144);ctx.quadraticCurveTo(-24,-158,-12,-165);ctx.quadraticCurveTo(-2,-172,9,-165);ctx.quadraticCurveTo(20,-160,17,-144);ctx.lineTo(12,-141);ctx.quadraticCurveTo(10,-151,3,-151);ctx.quadraticCurveTo(-5,-148,-12,-140);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(222,177,128,.48)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-12,-160);ctx.quadraticCurveTo(-2,-166,7,-160);ctx.moveTo(-8,-155);ctx.quadraticCurveTo(2,-161,12,-153);ctx.stroke();
+ // Expressive brows, eyes, nose and a neat curled moustache.
+ ctx.strokeStyle='#4b3029';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-10,-141);ctx.quadraticCurveTo(-6,-145,-2,-141);ctx.moveTo(2,-141);ctx.quadraticCurveTo(7,-145,10,-141);ctx.stroke();
+ ctx.fillStyle='#302a28';ctx.beginPath();ctx.ellipse(-6,-136,1.35,1.8,0,0,Math.PI*2);ctx.ellipse(6,-136,1.35,1.8,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='rgba(255,244,224,.85)';ctx.beginPath();ctx.arc(-6.3,-136.5,.48,0,Math.PI*2);ctx.arc(5.7,-136.5,.48,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#a16d57';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(0,-134);ctx.quadraticCurveTo(-2,-128,1,-127);ctx.stroke();
+ ctx.fillStyle='#49332d';ctx.beginPath();ctx.moveTo(-2,-126);ctx.quadraticCurveTo(-8,-130,-11,-125);ctx.quadraticCurveTo(-8,-120,-2,-122);ctx.quadraticCurveTo(0,-121,0,-124);ctx.quadraticCurveTo(1,-121,3,-122);ctx.quadraticCurveTo(9,-120,11,-125);ctx.quadraticCurveTo(7,-130,2,-126);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#e8bfa0';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-3,-117);ctx.quadraticCurveTo(0,-115,3,-117);ctx.stroke();
+ // House insignia: a small gold laurel-and-gavel badge on the lapel.
+ ctx.fillStyle='#d8b875';ctx.beginPath();ctx.arc(-19,-88,4.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0c7';ctx.lineWidth=.8;ctx.stroke();
+ ctx.strokeStyle='#6d3540';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-21,-88);ctx.lineTo(-17,-88);ctx.moveTo(-19,-90);ctx.lineTo(-19,-86);ctx.stroke();
+ // Thin gold piping along the coat edges.
+ ctx.strokeStyle='rgba(219,188,128,.75)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-25,-105);ctx.quadraticCurveTo(-21,-91,-22,-74);ctx.moveTo(25,-105);ctx.quadraticCurveTo(21,-91,22,-74);ctx.stroke();
  ctx.restore();
 }
 function drawAuctioneerHands(ctx,x,y,s){
