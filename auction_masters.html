@@ -1909,7 +1909,7 @@ function drawHall(){
  const caseX=W*.35-caseW*.5,caseY=stageFront-caseH;
  drawShowcase(ctx,caseX,caseY,caseW,caseH,label,itemVisual(item),W,H);
  // Marcel: a larger, clearly separated host silhouette, with a warm rim light.
- const hx=W*.635,hy=stageFront,hs=compact?clamp(H/900,.56,.72):clamp(H/800,.86,1.04);
+ const hx=W*.635,hy=stageFront,hs=compact?clamp(H/520,.68,.78):clamp(H/800,.86,1.04);
  ctx.save();ctx.shadowColor='rgba(245,196,119,.35)';ctx.shadowBlur=compact?10:20;drawAuctioneer(ctx,hx,hy,hs);ctx.restore();
  drawAuctioneerLectern(ctx,hx,hy-62*hs,hs);drawAuctioneerHands(ctx,hx,hy,hs);
  // A thin gold halo behind Marcel separates his silver hair and coat from the stage.
