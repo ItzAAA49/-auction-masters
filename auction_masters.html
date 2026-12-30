@@ -1911,6 +1911,14 @@ function drawHall(){
  // Marcel: a larger, clearly separated host silhouette, with a warm rim light.
  const hx=W*.635,hy=stageFront,hs=compact?clamp(H/900,.56,.72):clamp(H/800,.86,1.04);
  ctx.save();ctx.shadowColor='rgba(245,196,119,.35)';ctx.shadowBlur=compact?10:20;drawAuctioneer(ctx,hx,hy,hs);ctx.restore();
+ // Character-specific finishing: tailored gold piping, enamel house pin and illuminated hair contour.
+ ctx.save();ctx.translate(hx,hy);ctx.scale(hs,hs);
+ ctx.strokeStyle='rgba(231,196,133,.9)';ctx.lineWidth=1.45;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-18,-112);ctx.quadraticCurveTo(-12,-101,-8,-88);ctx.moveTo(18,-112);ctx.quadraticCurveTo(12,-101,8,-88);ctx.stroke();
+ ctx.fillStyle='#d8b875';ctx.beginPath();ctx.arc(13,-96,3.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f5e1b3';ctx.lineWidth=.8;ctx.stroke();
+ ctx.fillStyle='#7e3545';ctx.beginPath();ctx.arc(13,-96,1.45,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='rgba(255,245,220,.45)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-11,-154);ctx.quadraticCurveTo(0,-165,11,-153);ctx.stroke();
+ ctx.restore();
  drawAuctioneerLectern(ctx,hx,hy-62*hs,hs);drawAuctioneerHands(ctx,hx,hy,hs);
  // A thin gold halo behind Marcel separates his silver hair and coat from the stage.
  ctx.strokeStyle='rgba(236,198,133,.28)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(hx,hy-126*hs,35*hs,42*hs,0,Math.PI,Math.PI*2);ctx.stroke();
@@ -1918,7 +1926,15 @@ function drawHall(){
  const people=participantsForScene().slice(0,8);
  const cols=compact?[.12,.34,.56,.78]:[.385,.48,.575,.67];
  const spots=compact?cols.map(x=>[W*x,H*.70,.66]).concat(cols.map(x=>[W*x,H*.84,.75])):cols.map(x=>[W*x,H*.835,.92]).concat(cols.map(x=>[W*x,H*.955,1.02]));
- people.forEach((p,i)=>{const q=spots[i];if(!q)return;drawSeat(ctx,q[0],q[1],q[2],p);if(p.isLeading&&auction?.currentBid>0)drawBidBubble(ctx,q[0],q[1],q[2],auction.currentBid,p.name||(p.isYou?playerName:'')||'入札者')});
+ people.forEach((p,i)=>{const q=spots[i];if(!q)return;drawSeat(ctx,q[0],q[1],q[2],p);
+  // Each bidder receives a bespoke illustrated finish instead of a flat, anonymous crowd token.
+  ctx.save();ctx.translate(q[0],q[1]);ctx.scale(q[2],q[2]);
+  ctx.strokeStyle=p.isYou?'rgba(255,224,158,.95)':'rgba(230,209,177,.38)';ctx.lineWidth=p.isYou?2.1:1.1;
+  ctx.beginPath();ctx.arc(0,-37,17,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+  if(p.isYou){ctx.fillStyle='#f0d08d';ctx.beginPath();ctx.arc(0,-7,3.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0c9';ctx.lineWidth=.8;ctx.stroke()}
+  ctx.restore();
+  if(p.isLeading&&auction?.currentBid>0)drawBidBubble(ctx,q[0],q[1],q[2],auction.currentBid,p.name||(p.isYou?playerName:'')||'入札者')
+ });
  // Foreground vignette and a delicate grain-like line treatment.
  const shade=ctx.createRadialGradient(W*.5,H*.46,H*.12,W*.5,H*.5,Math.max(W,H)*.8);shade.addColorStop(0,'rgba(0,0,0,0)');shade.addColorStop(.76,'rgba(5,8,14,.12)');shade.addColorStop(1,'rgba(3,6,11,.58)');ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
  ctx.strokeStyle='rgba(245,221,177,.12)';ctx.lineWidth=1;ctx.strokeRect(7,7,W-14,H-14);
