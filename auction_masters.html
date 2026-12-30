@@ -1911,14 +1911,6 @@ function drawHall(){
  // Marcel: a larger, clearly separated host silhouette, with a warm rim light.
  const hx=W*.635,hy=stageFront,hs=compact?clamp(H/900,.56,.72):clamp(H/800,.86,1.04);
  ctx.save();ctx.shadowColor='rgba(245,196,119,.35)';ctx.shadowBlur=compact?10:20;drawAuctioneer(ctx,hx,hy,hs);ctx.restore();
- // Character-specific finishing: tailored gold piping, enamel house pin and illuminated hair contour.
- ctx.save();ctx.translate(hx,hy);ctx.scale(hs,hs);
- ctx.strokeStyle='rgba(231,196,133,.9)';ctx.lineWidth=1.45;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(-18,-112);ctx.quadraticCurveTo(-12,-101,-8,-88);ctx.moveTo(18,-112);ctx.quadraticCurveTo(12,-101,8,-88);ctx.stroke();
- ctx.fillStyle='#d8b875';ctx.beginPath();ctx.arc(13,-96,3.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f5e1b3';ctx.lineWidth=.8;ctx.stroke();
- ctx.fillStyle='#7e3545';ctx.beginPath();ctx.arc(13,-96,1.45,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='rgba(255,245,220,.45)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-11,-154);ctx.quadraticCurveTo(0,-165,11,-153);ctx.stroke();
- ctx.restore();
  drawAuctioneerLectern(ctx,hx,hy-62*hs,hs);drawAuctioneerHands(ctx,hx,hy,hs);
  // A thin gold halo behind Marcel separates his silver hair and coat from the stage.
  ctx.strokeStyle='rgba(236,198,133,.28)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(hx,hy-126*hs,35*hs,42*hs,0,Math.PI,Math.PI*2);ctx.stroke();
