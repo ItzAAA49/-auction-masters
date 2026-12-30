@@ -1935,16 +1935,39 @@ function drawAuctioneer(ctx,x,y,s){
  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
  // Marcel's new silhouette: a mature, sharply tailored master of ceremonies in a midnight-blue tailcoat.
  ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(0,2,47,8,0,0,Math.PI*2);ctx.fill();
- // Raised arm, with a crisp white cuff and a deep-blue sleeve.
- const sleeve=ctx.createLinearGradient(20,-157,61,-101);sleeve.addColorStop(0,'#344b65');sleeve.addColorStop(.45,'#172b43');sleeve.addColorStop(1,'#0d192a');
- ctx.fillStyle=sleeve;ctx.beginPath();ctx.moveTo(15,-111);ctx.bezierCurveTo(28,-115,37,-126,43,-140);ctx.lineTo(52,-158);ctx.quadraticCurveTo(59,-162,65,-155);ctx.bezierCurveTo(62,-137,56,-119,48,-108);ctx.quadraticCurveTo(34,-96,19,-99);ctx.closePath();ctx.fill();
- ctx.strokeStyle='rgba(213,225,239,.35)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(27,-111);ctx.quadraticCurveTo(41,-125,47,-145);ctx.stroke();
- ctx.fillStyle='#eee7d9';ctx.beginPath();ctx.moveTo(48,-159);ctx.lineTo(64,-155);ctx.lineTo(61,-148);ctx.lineTo(46,-152);ctx.closePath();ctx.fill();
- // Left arm bends toward the rostrum.
- const left=ctx.createLinearGradient(-43,-112,-18,-70);left.addColorStop(0,'#304760');left.addColorStop(.5,'#1a3049');left.addColorStop(1,'#101d30');
- ctx.fillStyle=left;ctx.beginPath();ctx.moveTo(-17,-111);ctx.bezierCurveTo(-31,-111,-40,-101,-42,-91);ctx.quadraticCurveTo(-45,-79,-36,-68);ctx.lineTo(-23,-68);ctx.bezierCurveTo(-29,-80,-28,-88,-21,-97);ctx.quadraticCurveTo(-14,-105,-13,-110);ctx.closePath();ctx.fill();
- ctx.fillStyle='#e9e2d5';ctx.beginPath();ctx.moveTo(-40,-83);ctx.lineTo(-25,-87);ctx.lineTo(-22,-77);ctx.lineTo(-36,-72);ctx.closePath();ctx.fill();
- // Broad, structured tailcoat with split lapels and burgundy waistcoat.
+ // Arms are built as continuous shoulder-to-elbow-to-wrist forms. Both cuffs overlap the hands.
+ // Raised right arm: shoulder, bent elbow, forearm and cuff all share one clear silhouette.
+ const raised=ctx.createLinearGradient(18,-158,57,-105);raised.addColorStop(0,'#405873');raised.addColorStop(.38,'#203750');raised.addColorStop(1,'#0d1b2c');
+ ctx.fillStyle=raised;ctx.beginPath();
+ ctx.moveTo(14,-112);ctx.bezierCurveTo(23,-119,31,-124,35,-133);
+ ctx.quadraticCurveTo(41,-143,47,-154);ctx.quadraticCurveTo(51,-160,57,-157);
+ ctx.quadraticCurveTo(63,-154,60,-148);ctx.lineTo(51,-128);
+ ctx.quadraticCurveTo(47,-116,39,-108);ctx.quadraticCurveTo(29,-101,17,-101);
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(205,220,235,.32)';ctx.lineWidth=1.3;ctx.beginPath();
+ ctx.moveTo(23,-111);ctx.quadraticCurveTo(37,-123,43,-141);ctx.stroke();
+ // Cuff sits directly under the gripping hand at the gavel handle.
+ ctx.fillStyle='#eee8dc';ctx.beginPath();ctx.moveTo(48,-157);ctx.quadraticCurveTo(54,-160,61,-155);ctx.lineTo(58,-146);ctx.quadraticCurveTo(52,-148,46,-149);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#b7aa98';ctx.lineWidth=.8;ctx.stroke();
+ // Left arm bends naturally across the lectern: upper arm, elbow and forearm are connected.
+ const left=ctx.createLinearGradient(-45,-112,-18,-69);left.addColorStop(0,'#3b536d');left.addColorStop(.42,'#203750');left.addColorStop(1,'#101d30');
+ ctx.fillStyle=left;ctx.beginPath();
+ ctx.moveTo(-17,-112);ctx.bezierCurveTo(-27,-114,-36,-106,-40,-97);
+ ctx.quadraticCurveTo(-45,-88,-43,-80);ctx.quadraticCurveTo(-42,-73,-38,-69);
+ ctx.quadraticCurveTo(-32,-66,-27,-71);ctx.quadraticCurveTo(-34,-79,-33,-86);
+ ctx.quadraticCurveTo(-31,-98,-20,-101);ctx.quadraticCurveTo(-14,-105,-13,-110);
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(205,220,235,.28)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-34,-101);ctx.quadraticCurveTo(-40,-89,-36,-78);ctx.stroke();
+ // White cuff bridges sleeve and the visible left hand.
+ ctx.fillStyle='#eee8dc';ctx.beginPath();ctx.moveTo(-43,-80);ctx.lineTo(-30,-84);ctx.lineTo(-26,-75);ctx.lineTo(-39,-70);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#b7aa98';ctx.lineWidth=.8;ctx.stroke();
+ // Lower body: two separated trouser legs emerge naturally below the coat tails.
+ const trousers=ctx.createLinearGradient(-25,-54,25,5);trousers.addColorStop(0,'#29394d');trousers.addColorStop(.55,'#172638');trousers.addColorStop(1,'#0b1522');
+ ctx.fillStyle=trousers;ctx.beginPath();
+ ctx.moveTo(-17,-53);ctx.quadraticCurveTo(-10,-48,-3,-51);ctx.lineTo(-5,-5);ctx.quadraticCurveTo(-12,1,-22,-3);ctx.quadraticCurveTo(-24,-26,-17,-53);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(3,-51);ctx.quadraticCurveTo(11,-48,17,-53);ctx.quadraticCurveTo(24,-26,22,-3);ctx.quadraticCurveTo(12,1,5,-5);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(202,216,230,.22)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-13,-43);ctx.lineTo(-15,-8);ctx.moveTo(13,-43);ctx.lineTo(15,-8);ctx.stroke();
+ // Broad, structured tailcoat with split tails, shaped to sit over the hips and thighs.
  const coat=ctx.createLinearGradient(-31,-119,31,-37);coat.addColorStop(0,'#405671');coat.addColorStop(.24,'#203650');coat.addColorStop(.68,'#14263d');coat.addColorStop(1,'#091626');
  ctx.fillStyle=coat;ctx.beginPath();ctx.moveTo(-17,-117);ctx.quadraticCurveTo(-31,-111,-32,-94);ctx.lineTo(-28,-69);ctx.lineTo(-34,-43);ctx.quadraticCurveTo(-17,-35,-8,-43);ctx.lineTo(0,-54);ctx.lineTo(8,-43);ctx.quadraticCurveTo(21,-35,34,-43);ctx.lineTo(28,-69);ctx.lineTo(32,-94);ctx.quadraticCurveTo(30,-112,17,-117);ctx.quadraticCurveTo(0,-123,-17,-117);ctx.closePath();ctx.fill();
  ctx.strokeStyle='rgba(190,207,225,.28)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-27,-101);ctx.quadraticCurveTo(-24,-84,-26,-65);ctx.moveTo(27,-101);ctx.quadraticCurveTo(24,-84,26,-65);ctx.stroke();
